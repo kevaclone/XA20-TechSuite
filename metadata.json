@@ -1,0 +1,6 @@
+{
+  "name": "XA20 TechSuite",
+  "description": "OBD-II and Toyota KWP2000 parameter customization, live telemetry, active tests, and J2534 MINI-VCI / Bluetooth diagnostic workstation for 2004-2005 Toyota RAV4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
