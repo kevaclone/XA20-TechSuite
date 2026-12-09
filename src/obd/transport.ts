@@ -699,12 +699,21 @@ export class Rav4ObdTransport {
     const key = `${modeHex}${pidHex}`.toUpperCase();
     const fanForced = this.activeTestOverrides.get('15') === '01';
     const vvtiForced = this.activeTestOverrides.get('18') === '01';
+    const injCut = this.activeTestOverrides.get('11');
+    const injTrim = this.activeTestOverrides.get('13');
+    const etcsOverride = this.activeTestOverrides.get('14');
+    const acForced = this.activeTestOverrides.get('19') === '01';
     const gearOverride = this.activeTestOverrides.get('24');
+    const sltOverride = this.activeTestOverrides.get('26');
 
     switch (key) {
       case '010C': {
-        // RPM ~ 720-760 idle, dips if VVT-i OCV forced
-        const rpm = vvtiForced ? 540 + Math.sin(t * 4) * 55 : 735 + Math.sin(t) * 18 + Math.cos(t * 2.3) * 8;
+        // RPM ~ 735 idle, drops on VVT-i OCV force or single-cylinder injector cut
+        let baseRpm = 735;
+        if (vvtiForced) baseRpm = 540;
+        else if (injCut && injCut !== '00') baseRpm = 610;
+        else if (acForced) baseRpm = 810;
+        const rpm = baseRpm + Math.sin(t * (injCut && injCut !== '00' ? 5 : 1)) * 22;
         const raw = Math.round(rpm * 4);
         return [(raw >> 8) & 0xff, raw & 0xff];
       }
@@ -715,18 +724,26 @@ export class Rav4ObdTransport {
       }
       case '0110': {
         // MAF 2.35 - 2.65 g/s at idle
-        const maf = 2.48 + Math.sin(t * 1.4) * 0.12;
+        const maf = (acForced ? 3.15 : 2.48) + Math.sin(t * 1.4) * 0.12;
         const raw = Math.round(maf * 100);
         return [(raw >> 8) & 0xff, raw & 0xff];
       }
       case '0111': {
-        // ETCS-i Throttle Position ~ 11.8% idle
-        const tps = 11.8 + Math.sin(t * 0.8) * 0.4;
+        // ETCS-i Throttle Position ~ 11.8% idle, or active sweep override
+        let tps = 11.8 + Math.sin(t * 0.8) * 0.4;
+        if (etcsOverride === '01') tps = 4.5;
+        else if (etcsOverride === '02') tps = 50.0;
+        else if (etcsOverride === '03') tps = 88.2;
         return [Math.round((tps * 255) / 100)];
       }
       case '0106': {
-        // STFT B1 ~ +0.8% to +2.3%
-        const stft = 1.4 + Math.sin(t * 1.9) * 1.2;
+        // STFT B1 reacts to Injection Volume Trim active test
+        let baseStft = 1.4;
+        if (injTrim === 'F6') baseStft = 12.5;
+        else if (injTrim === 'FA') baseStft = 6.2;
+        else if (injTrim === '0A') baseStft = -12.5;
+        else if (injTrim === '14') baseStft = -21.0;
+        const stft = baseStft + Math.sin(t * 1.9) * 1.2;
         return [Math.round((stft * 128) / 100 + 128)];
       }
       case '0107': {
@@ -755,8 +772,10 @@ export class Rav4ObdTransport {
         return [(raw >> 8) & 0xff, raw & 0xff];
       }
       case '2185': {
-        // SLT Line Pressure Current ~ 780 mA at idle
-        const ma = 780 + Math.sin(t * 0.9) * 15;
+        // SLT Line Pressure Current (lower mA = higher hydraulic pressure in Toyota U140F)
+        let ma = 780 + Math.sin(t * 0.9) * 15;
+        if (sltOverride === '01') ma = 220; // High line pressure
+        else if (sltOverride === '02') ma = 980; // Low line pressure
         return [Math.round(ma / 5)];
       }
       case '2184': {
@@ -778,6 +797,14 @@ export class Rav4ObdTransport {
         // 13.85V alternator charging
         const mv = Math.round((13.86 + Math.sin(t * 0.7) * 0.08) * 1000);
         return [(mv >> 8) & 0xff, mv & 0xff];
+      }
+      case '2161': {
+        // All 5 doors closed (0x00)
+        return [0x00];
+      }
+      case '2162': {
+        // Key-in-ignition switch ON (bit 0 = 1), driver seatbelt unbuckled (0)
+        return [0x01];
       }
       default:
         return [0x00, 0x00];

@@ -50,6 +50,25 @@ export const Win7BridgeView: React.FC<Win7BridgeViewProps> = ({
         </div>
       </div>
 
+      {/* Native C++ Visual Studio Build Option */}
+      <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-slate-900">
+            Native C++17 Visual Studio Solution (Zero Node.js / Zero Python)
+          </h2>
+          <span className="font-mono text-xs text-slate-600">cpp\XA20TechSuite.sln</span>
+        </div>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          For a standalone Windows 7 SP1+ desktop executable with no Node.js or Python installation, open{' '}
+          <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">cpp\XA20TechSuite.sln</span>{' '}
+          in Visual Studio (2019 or 2022 with Desktop C++), select{' '}
+          <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">Release | Win32</span>, and press{' '}
+          <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">Ctrl+Shift+B</span>. The resulting{' '}
+          <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">XA20TechSuite.exe</span>{' '}
+          loads 32-bit <span className="font-mono text-xs">MVCI32.dll</span> and Bluetooth <span className="font-mono text-xs">COMx</span> ports natively via Win32.
+        </p>
+      </div>
+
       {/* Downloadable Windows 7+ Driver Bridge Package */}
       <div className="bg-white border border-slate-200 rounded-lg p-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

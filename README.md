@@ -30,19 +30,23 @@ Unlike 2006+ (XA30) RAV4 models that use CAN-bus (ISO 15765-4), the 2004–2005 
   - Interior dome light fade-out timer (7.5s / 15s / 30s) & illuminated entry
   - Headlight auto-off battery-saver delay & power window key-off timer
   - Driver/passenger seatbelt warning buzzer & key-in-ignition chime cadence
+  - Key-cylinder 2-step unlock, ignition-ON fob inhibit, DRL mode, rear wiper interval, moonroof one-touch, and theft-deterrent arming delay
+  - Wireless key fob transmitter registration/erase utility
   - **2AZ-FE ETCS-i / ISC Idle Speed Learned Value Reset**
   - **U140F Adaptive Shift & Line Pressure Memory Reset**
-  - **A/F & LTFT Reset** and **VSC Yaw/Decel Sensor Zero-Point Calibration**
+  - **A/F & LTFT Reset**, **Knock Correction (KCS) Reset**, **VSC Yaw/Decel Zero-Point Calibration**, and **ECM/Immobilizer Resync**
   - JSON configuration backup and restore
 - **Live Data Stream**
-  - Real-time 2AZ-FE engine, U140F transaxle (`ATF Temp`, `NT Turbine RPM`, `SLT mA`, commanded gear), and VSC/ABS sensors
+  - Real-time 2AZ-FE engine, U140F transaxle (`ATF Temp`, `NT Turbine RPM`, `SLT mA`, commanded gear), VSC/ABS sensors, and Body door/key switch bitmasks
   - Interactive 4-channel SVG oscilloscope plotter and CSV datalog export
 - **Bi-Directional Active Tests (KWP2000 Mode `0x30`)**
-  - Radiator cooling fan relays, fuel pump circuit opening relay, VVT-i Bank 1 OCV, EVAP purge VSV
-  - U140F gear override (`1st`–`4th`) and torque converter lock-up (`SLU`) actuation
-  - Power door lock motors, interior dome light, and answer-back buzzer
-- **Diagnostic Trouble Codes**
+  - Individual cylinder fuel injector cut (`#1`–`#4`), injection volume trim (`-12.5%` to `+25%`), and ETCS-i electronic throttle sweep
+  - Radiator cooling fan relays, A/C magnetic clutch, fuel pump relay, VVT-i Bank 1 OCV, and EVAP purge VSV
+  - U140F gear override (`1st`–`4th`), `SLT` line pressure solenoid sweep, and torque converter lock-up (`SLU`) actuation
+  - Power door lock motors, dome light, buzzer, turn/hazard flashers, headlamps/taillights, front wipers/washer, rear defogger, and Combination Meter gauge sweep
+- **Diagnostic Trouble Codes & Repair Database**
   - Multi-module stored/pending DTC scanner with Mode `0x02` freeze-frame snapshot and Mode `0x04` / KWP `0x14` clear
+  - Searchable ACA20 Trouble Code Database detailing symptoms, 2AZ-FE / U140F / VSC / Body root causes (including known ECM shift-solenoid solder faults), and step-by-step fixes
 - **Windows 7+ J2534 & Bluetooth Bridge + Bench Emulator**
   - Exportable zero-dependency Python 3.8+ bridge (`rav4_win7_bridge.py`) with `MVCI32.dll` registry auto-discovery, Win32 Bluetooth COM driver, and standalone `--cli` mode
   - Built-in ACA20 Bench ECU Emulator for offline testing without a vehicle connected
@@ -60,7 +64,22 @@ Unlike 2006+ (XA30) RAV4 models that use CAN-bus (ISO 15765-4), the 2004–2005 
 
 ---
 
-## Getting Started (Local Development)
+## Getting Started — Option 1: Native Windows C++ App (Visual Studio, No Node.js or Python Required)
+
+A standalone, zero-dependency **Win32 C++17** version is included in `/cpp/` and compiles directly in **Microsoft Visual Studio** into a single `XA20TechSuite.exe` compatible with **Windows 7 SP1 or later**:
+
+1. Install **Visual Studio 2022** (or Visual Studio 2019) with the **Desktop development with C++** workload.
+2. Open `cpp\XA20TechSuite.sln`. *(If using VS 2019, accept the one-click "Retarget Projects" prompt).*
+3. Ensure the solution platform is set to **`Win32` (x86)** (required so the app can load 32-bit `MVCI32.dll` directly in-process).
+4. Set configuration to **`Release`** and press **`Ctrl + Shift + B`** (Build Solution).
+5. Run `cpp\Release\XA20TechSuite.exe`. It is statically linked (`/MT`), requires no Node.js, no Python, and no external DLLs, and directly supports:
+   - **J2534 MINI-VCI USB (`MVCI32.dll`)** via native Win32 `LoadLibraryW` + Windows Registry auto-discovery
+   - **Bluetooth SPP / USB ELM327 COM Ports** via native Win32 `CreateFileW("\\.\COMx")`
+   - **ACA20 Bench ECU Emulator** for offline testing
+
+---
+
+## Getting Started — Option 2: Web UI (Optional)
 
 ### Prerequisites
 - Node.js 18+ and `npm`
