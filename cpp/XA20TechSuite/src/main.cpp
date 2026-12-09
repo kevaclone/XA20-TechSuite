@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cwctype>
 #include <deque>
 #include <fstream>
 #include <map>

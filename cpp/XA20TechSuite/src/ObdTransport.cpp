@@ -2,8 +2,11 @@
 #include "Rav4Database.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <sstream>
 
 namespace xa20 {
@@ -676,7 +679,7 @@ std::vector<uint8_t> ObdTransport::GenerateSimPidBytes(const std::string& modeHe
     if (key == "0107") return { (uint8_t)round((2.8 * 128.0) / 100.0 + 128.0) };
     if (key == "010E") return { (uint8_t)round((12.5 + sin(t * 1.5) + 64.0) * 2.0) };
     if (key == "2144") {
-        double angle = vvtiForced ? 34.5 : 1.5 + std::max(0.0, sin(t * 0.6)) * 2.0;
+        double angle = vvtiForced ? 34.5 : 1.5 + (std::max)(0.0, sin(t * 0.6)) * 2.0;
         return { (uint8_t)round(angle * 2.0) };
     }
     if (key == "2182") return { (uint8_t)round(71.0 + sin(t * 0.15) * 1.2 + 40.0) };
